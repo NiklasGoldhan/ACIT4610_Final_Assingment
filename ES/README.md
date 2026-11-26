@@ -41,10 +41,10 @@ Run these commands from the repository root, not from inside ES/.
 # One test case
 uv run python -m ES.benchmark --case port1_alpha050
 
-# Full experiment: 15 cases × 3 variants × 10 seeds (ish 6–7 minutes)
+# Full experiment: 15 cases × 3 variants × 10 seeds (about 6–7 minutes)
 uv run python -m ES.benchmark
 
-# Rebuild the summary table from results/ without rerunning the experiment
+# Rebuild summary table and heatmaps from results/ without rerunning
 uv run python -m ES.benchmark --tables-only
 ```
 
@@ -53,9 +53,8 @@ uv run python -m ES.benchmark --tables-only
 - `base.py`: Data loading, covariance matrix, repair, feasibility check, best-so-far archive
 - `one_plus_one.py`: (1+1)-ES
 - `population_es.py`: (μ+λ)-ES and (μ,λ)-ES
-- `benchmark.py`: Runs all experiments; writes tables, plots and statistical tests
+- `benchmark.py`: Runs all experiments; writes tables and plots
 - `data/port1–5.txt`: Asset statistics and correlations
-- `data/portef1–5.txt`: OR-Library efficient frontiers, used only to compute the gap to the optimum
 
 Data source: OR-Library, <https://people.brunel.ac.uk/~mastjjb/jeb/orlib/portinfo.html>
 
@@ -71,40 +70,22 @@ The population variants use 10 parents and 70 offspring. Each child is made by r
 
 The `results/` and `plots/` folders are created when the benchmark runs.
 
-- `results/raw_runs.csv`: One row per run: seed, variance, return, evaluations, runtime, gap, weights
-- `results/summary.csv`: Per case and variant: best, mean and std of variance, valid runs, mean runtime, gap
-- `plots/summary_table.png`: The summary table for the report, built from `summary.csv`: one row per case and
-  variant with number of assets, R_min, best and mean variance, standard deviation, feasible runs, mean runtime
-  and mean gap to the OR-Library optimum. The lowest mean variance in each case is highlighted.
-- `plots/comparison_heatmaps.png`: Two heatmaps side by side, with all dataset–alpha
-  combinations as rows and the three ES variants as columns. The left panel compares
-  best variance across seeds; the right compares mean variance across seeds. Both use
-  `100 * (variant_value / lowest_case_value - 1)`, calculated separately for each panel,
-  and share the same color scale. Zero marks the best tested value, not a known optimum.
-  Tiny positive differences that would round to zero are displayed as `<0.01%`.
-- `results/comparison_heatmaps.csv`: The percentages underlying both heatmap panels.
-  Missing results, and undefined percentages for positive values against a zero baseline,
-  are shown as N/A in the figures and NaN in the CSVs.
-- `results/convergence_port5_alpha050.npz`: Best-so-far histories for port5_alpha050,
-  with 10 seed histories per ES variant.
-- `plots/convergence_port5_alpha050.png`: The required convergence plot, showing mean
-  best-so-far variance across 10 seeds for each of the three ES variants against objective
-  evaluations. The variance axis is logarithmic.
+- `results/raw_runs.csv`: One row per run (seed, variance, return, evaluations, runtime, weights)
+- `results/summary.csv`: Per case and variant (best/mean/std variance, feasible runs, mean runtime)
+- `plots/summary_table.png`: Summary table for the report; lowest mean variance per case highlighted
+- `plots/comparison_heatmaps.png`: Best and mean variance relative to the best tested variant per case
+- `results/comparison_heatmaps.csv`: Percentages behind the heatmap panels
+- `results/convergence_port5_alpha050.npz`: Best-so-far histories for the required convergence case
+- `plots/convergence_port5_alpha050.png`: Mean best-so-far variance vs evaluations for all three variants
 
-When using `--case`, the summary table and heatmaps contain only the selected case,
-with its name appended to their filenames. The convergence plot and history file are
-generated only when the selected cases include `port5_alpha050`.
-
-Variance summaries and the new illustrations use only valid runs with finite variance;
-mean runtime includes all runs. The best-variance heatmap shows the strongest solution
-found, while the mean heatmap shows typical performance. Heatmap differences are
-descriptive and do not establish statistical significance.
+With `--case`, filenames get that case name as a suffix. The convergence plot is written only for
+`port5_alpha050`. Variance statistics use feasible runs only; mean runtime uses all runs.
 
 ## Use of AI
 
 AI tools (Cursor, Claude Code) were used during development of the ES folder.
 
-- `benchmark.py`: largely AI-generated, including the experiment loop, CSV output, plots and the OR-Library gap calculation. It was reviewed and adjusted by the group.
+- `benchmark.py`: largely AI-generated, including the experiment loop, CSV output and plots. It was reviewed and adjusted by the group.
 - `base.py`: AI helped implement the formulas from the assignment in numpy (covariance, simplex projection, return repair).
 - `population_es.py`: written by the group. AI was used for debugging, review and small fixes (comment and formatting cleanup).
 - `one_plus_one.py`: Reviewed by AI.
