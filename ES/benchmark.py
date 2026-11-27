@@ -202,8 +202,17 @@ def save_summary_table(summary, suffix=""):
             table[row_i, mean_col].get_text().set_weight("bold")
 
     ax.set_title(f"Summary of results per case and variant ({len(SEEDS)} runs each)", pad=12)
+    fig.text(
+        0.5, 0.01,
+        "Returns and variances are weekly decimal values. Variance statistics use feasible runs only; "
+        "Std is the sample standard deviation (n − 1).\n"
+        "Green: lowest mean variance in the case, compared at full precision; displayed values are rounded. "
+        "Mean runtime is averaged over all runs.",
+        ha="center", fontsize=9,
+    )
+    fig.tight_layout(rect=(0, 0.06, 1, 0.99))
     path = PLOTS_DIRECTORY / f"summary_table{suffix}.png"
-    fig.savefig(path, dpi=200, bbox_inches="tight")
+    fig.savefig(path, dpi=200)
     plt.close(fig)
     print(f"Saved {path}")
 
