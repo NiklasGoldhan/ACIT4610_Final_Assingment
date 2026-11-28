@@ -51,6 +51,39 @@ OR (with a `pip`-activated environment):
 python BA/Part_A/experiments.py
 ```
 
+### Single Run & Standalone Plotting
+
+Run a single trial from the **repository root** (example: `berlin52`, Segment Reversal, seed `8`):
+
+```bash
+uv run python -c '
+import sys, random
+sys.path.insert(0, "BA/Part_A")
+from tsplib_parser import TSPInstance
+from distance import TripEval, create_distance_matrix
+from operators import reverse_operator
+from bees_algorithm import BeesAlgorithm
+
+random.seed(8)
+inst = TSPInstance()
+inst.read_file("BA/Part_A/data/berlin52.tsp")
+assert inst.validate_dataset_metadata()
+ev = TripEval(create_distance_matrix(inst.dataset))
+ba = BeesAlgorithm(len(inst.dataset), ev, reverse_operator, 20, 6, 2, 20, 8)
+best_trip, best_len, _ = ba.run()
+print(f"Optimal: 7542 | Best Found: {best_len} | Gap: {100.0 * (best_len - 7542) / 7542:.2f}% | Evals: {ev.eval_count}")
+'
+```
+
+Or regenerate the summary tables and plots from saved results (first unzip `BA/Part_A/results/results_detailed_json_zipped.zip` into `BA/Part_A/results/` to extract `results_detailed.json`, or run `experiments.py` above):
+
+```bash
+unzip -o BA/Part_A/results/results_detailed_json_zipped.zip -d BA/Part_A/results/
+uv run BA/Part_A/visualization.py
+# or (with pip environment activated):
+python BA/Part_A/visualization.py
+```
+
 ### Parameters (`experiments.py`)
 Configured in `ExperimentConfig` in `BA/Part_A/experiments.py`:
 - `max_evals`: `30_000` (maximum objective function evaluations per run budget; strictly terminates at budget)
@@ -66,7 +99,7 @@ Configured in `ExperimentConfig` in `BA/Part_A/experiments.py`:
 ### Outputs
 - `BA/Part_A/results/results_summary.csv`: Summary metrics for each of the 120 trials (instance, operator, seed, best_length, optimal_length, gap_percent, runtime_seconds, evaluations)
 - `BA/Part_A/results/table_summary.csv`: Aggregated summary statistics across 10 seeds (instance, cities, operator, optimum, best, mean, std, mean_gap, mean_runtime)
-- `BA/Part_A/results/results_detailed.json`: Complete trial records containing evaluation-by-evaluation best-so-far history and best tours (omitted from git tracking due to file size)
+- `BA/Part_A/results/results_detailed_json_zipped.zip`: Compressed archive of `results_detailed.json` (complete trial records containing evaluation-by-evaluation best-so-far history and best tours; raw JSON omitted from git tracking due to GitHub's 100 MB limit)
 - `BA/Part_A/results/convergence_berlin52.png`: Convergence comparison curve for `berlin52` (Evaluations vs. Mean Best-so-Far Tour Length across 10 runs for Swap vs. Reversal with optimal line)
 - `BA/Part_A/results/convergence_ch150.png`: Convergence comparison curve for `ch150` (Evaluations vs. Mean Best-so-Far Tour Length across 10 runs for Swap vs. Reversal with optimal line)
 - `BA/Part_A/results/best_route_berlin52.png`: 2D closed tour plot of the shortest valid route found for `berlin52` across all runs and operators, labeled with seed, operator, tour length, percentage gap, starting depot, and return leg

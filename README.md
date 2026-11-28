@@ -41,6 +41,27 @@ pip install numpy==2.5.4 matplotlib==3.11.2 pandas==3.1.1
 
 ### Problem 1 — Part A: Bees Algorithm for TSP
 
+- **Single run** (`berlin52`, Segment Reversal, seed `8`):
+  ```bash
+  uv run python -c '
+  import sys, random
+  sys.path.insert(0, "BA/Part_A")
+  from tsplib_parser import TSPInstance
+  from distance import TripEval, create_distance_matrix
+  from operators import reverse_operator
+  from bees_algorithm import BeesAlgorithm
+
+  random.seed(8)
+  inst = TSPInstance()
+  inst.read_file("BA/Part_A/data/berlin52.tsp")
+  assert inst.validate_dataset_metadata()
+  ev = TripEval(create_distance_matrix(inst.dataset))
+  ba = BeesAlgorithm(len(inst.dataset), ev, reverse_operator, 20, 6, 2, 20, 8)
+  best_trip, best_len, _ = ba.run()
+  print(f"Optimal: 7542 | Best Found: {best_len} | Gap: {100.0 * (best_len - 7542) / 7542:.2f}% | Evals: {ev.eval_count}")
+  '
+  ```
+
 - **Full experiment suite** (120 runs, summary table, convergence & route plots):
   ```bash
   uv run BA/Part_A/experiments.py
@@ -55,6 +76,17 @@ Run from `BA/PartB/`:
   uv run check_functions.py
   ```
 
+- **Single run** (`sphere`, `D = 10`, seed `383329928`):
+  ```bash
+  uv run python -c '
+  from functions import sphere
+  from algorithm import ba_function
+
+  x, fx = ba_function(sphere, dim=10, bounds=(-5.12, 5.12), ns=13, ne=3, nb=6, nre=9, nrb=6, ngh=0.1, stlim=20, shrink_factor=0.95, max_evals=30_000, seed=383329928)
+  print(f"sphere | D=10 | seed=383329928 | best_fx={fx:.6e}")
+  '
+  ```
+
 - **Full experiment suite** (80 runs, summary CSV, convergence & boxplot figures):
   ```bash
   uv run bench.py
@@ -63,6 +95,11 @@ Run from `BA/PartB/`:
 ### Problem 2 — Portfolio Optimization via Evolution Strategies
 
 Run from the repository root:
+
+- **Single test case** (`port1_alpha050`):
+  ```bash
+  uv run python -m ES.benchmark --case port1_alpha050
+  ```
 
 - **Full experiment suite** (15 cases × 3 variants × 10 seeds = 450 runs):
   ```bash
