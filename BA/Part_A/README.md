@@ -2,39 +2,64 @@
 
 ## Setup
 
-For uv:
+- **Python:** `>= 3.13`
+- **Dependencies & versions (pinned in [`../../uv.lock`](../../uv.lock) and [`../../pyproject.toml`](../../pyproject.toml)):**
+  - `numpy==2.5.4`
+  - `matplotlib==3.11.2`
+  - `pandas==3.1.1` (used by `visualization.py`, also listed in [`BA/Part_A/requirements.txt`](requirements.txt))
+
+> **Important:** All commands below must be executed from the **repository root** (`ACIT4610_Final_Assingment/`), because `experiments.py` and `visualization.py` use relative paths starting with `BA/Part_A/`.
+
+For `uv`:
 ```bash
 uv sync
 ```
 
-For pip:
+For `pip`:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r BA/Part_A/requirements.txt
+pip install numpy==2.5.4 matplotlib==3.11.2 pandas==3.1.1
 ```
+
+## Datasets & Source URLs
+
+All six decompressed TSPLIB instances are stored in `BA/Part_A/data/`:
+
+- **TSPLIB Home:** <https://comopt.ifi.uni-heidelberg.de/software/TSPLIB95/>
+- **Reference Optimal Tour Lengths:** <https://comopt.ifi.uni-heidelberg.de/software/TSPLIB95/tsp/TSP-BEST.html>
+- **TSPLIB 95 Documentation (File Format & EUC_2D Rule):** <https://comopt.ifi.uni-heidelberg.de/software/TSPLIB95/tsp/tsp95.pdf>
+
+| Instance | Local Path | Cities (`n`) | Distance Type | Optimum (`L*`) | Source URL |
+| :--- | :--- | ---: | :--- | ---: | :--- |
+| `eil51` | `BA/Part_A/data/eil51.tsp` | 51 | `EUC_2D` | 426 | <https://comopt.ifi.uni-heidelberg.de/software/TSPLIB95/tsp/eil51.tsp.gz> |
+| `berlin52` | `BA/Part_A/data/berlin52.tsp` | 52 | `EUC_2D` | 7,542 | <https://comopt.ifi.uni-heidelberg.de/software/TSPLIB95/tsp/berlin52.tsp.gz> |
+| `st70` | `BA/Part_A/data/st70.tsp` | 70 | `EUC_2D` | 675 | <https://comopt.ifi.uni-heidelberg.de/software/TSPLIB95/tsp/st70.tsp.gz> |
+| `eil76` | `BA/Part_A/data/eil76.tsp` | 76 | `EUC_2D` | 538 | <https://comopt.ifi.uni-heidelberg.de/software/TSPLIB95/tsp/eil76.tsp.gz> |
+| `kroA100` | `BA/Part_A/data/kroA100.tsp` | 100 | `EUC_2D` | 21,282 | <https://comopt.ifi.uni-heidelberg.de/software/TSPLIB95/tsp/kroA100.tsp.gz> |
+| `ch150` | `BA/Part_A/data/ch150.tsp` | 150 | `EUC_2D` | 6,528 | <https://comopt.ifi.uni-heidelberg.de/software/TSPLIB95/tsp/ch150.tsp.gz> |
 
 ## Run
 
-Run the full benchmark suite across all 6 TSPLIB instances, both neighborhood operators, and 10 random seeds (120 runs total), followed by automated table and plot generation:
+Run the full benchmark suite across all 6 TSPLIB instances, both neighborhood operators, and 10 random seeds (120 runs total), followed by automated table and plot generation (from the repository root):
 
 ```bash
 uv run BA/Part_A/experiments.py
 ```
-OR
+OR (with a `pip`-activated environment):
 ```bash
 python BA/Part_A/experiments.py
 ```
 
 ### Parameters (`experiments.py`)
 Configured in `ExperimentConfig` in `BA/Part_A/experiments.py`:
-- `max_evals`: Maximum objective function evaluations per run budget (default: `30_000`, strictly terminates at budget)
-- `population_size`: Total scout bees (n)
-- `selected_sites`: Number of best sites selected (m)
-- `elite_sites`: Number of elite sites among selected (e)
-- `recruited_elite`: Forager bees recruited for each elite site (ne)
-- `recruited_selected`: Forager bees recruited for remaining non-elite sites (ns)
-- `seeds`: 10 independent random seeds (default: `[1, 2, 4, 8, 16, 32, 64, 128, 256, 512]`)
+- `max_evals`: `30_000` (maximum objective function evaluations per run budget; strictly terminates at budget)
+- `population_size`: `20` (total scout bees, `n`)
+- `selected_sites`: `6` (number of best sites selected, `m`)
+- `elite_sites`: `2` (number of elite sites among selected, `e`)
+- `recruited_elite`: `20` (forager bees recruited for each elite site, `ne`)
+- `recruited_selected`: `8` (forager bees recruited for remaining `m - e` non-elite sites, `ns`)
+- `seeds`: `[1, 2, 4, 8, 16, 32, 64, 128, 256, 512]` (10 independent random seeds)
 - `instances`: Benchmark TSPLIB instances from `BA/Part_A/data/` (`eil51`, `berlin52`, `st70`, `eil76`, `kroA100`, `ch150`)
 - `operators`: Local neighborhood search operators evaluated (`swap`, `reversal`)
 
@@ -143,64 +168,6 @@ OPERATOR: Segment Reversal (2-opt style)
 2. Sample two distinct random indices i, j from range 1 to (num_cities - 1) where index i is less than index j (City 1 at index 0 fixed)
 3. Reverse the subsequence between i and j: new_tour[i to j] <- reversed segment of tour[i to j]
 4. Return mutated valid tour
-```
-
----
-
-## Single Run (Testing Only)
-
-Run a single trial or regenerate plots and summary tables from existing results:
-
-```python
-from tsplib_parser import TSPInstance
-from distance import TripEval, create_distance_matrix
-from operators import reverse_operator
-from bees_algorithm import BeesAlgorithm
-
-# Load instance and build distance matrix
-instance = TSPInstance()
-instance.read_file("BA/Part_A/data/berlin52.tsp")
-dist_matrix = create_distance_matrix(instance.dataset)
-
-# Initialize evaluator with 30,000 budget
-evaluator = TripEval(dist_matrix)
-evaluator.max_evals = 30_000
-
-# Configure and run Bees Algorithm
-ba = BeesAlgorithm(
-    num_cities=len(instance.dataset),
-    evaluator=evaluator,
-    operator=reverse_operator,
-    population_size=20,
-    selected_sites=6,
-    elite_sites=2,
-    recruited_elite=20,
-    recruited_selected=8,
-)
-best_trip, best_len, history = ba.run()
-print(f"Optimal: 7542 | Best Found: {best_len} | Gap: {100.0 * (best_len - 7542) / 7542:.2f}%")
-```
-
-OR regenerate the summary tables and figures from previously saved results:
-
-```bash
-uv run BA/Part_A/visualization.py
-# or: python BA/Part_A/visualization.py
-```
-
-### Parameters (`bees_algorithm.py`)
-Configured in `BeesAlgorithm.__init__`:
-```python
-ba = BeesAlgorithm(
-    num_cities=52,
-    evaluator=evaluator,
-    operator=reverse_operator,    # swap_operator or reverse_operator
-    population_size=20,           # n: Total scout bees
-    selected_sites=6,             # m: Number of best sites selected
-    elite_sites=2,                # e: Elite sites subset
-    recruited_elite=20,           # ne: Foragers per elite site
-    recruited_selected=8          # ns: Foragers per non-elite selected site
-)
 ```
 
 ---
