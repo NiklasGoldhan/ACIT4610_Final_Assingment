@@ -42,6 +42,7 @@ class PortfolioData:
             corr[i, j] = correlation
             corr[j, i] = correlation
 
+        # AI assisted
         cov = cls.build_covariance_matrix(std_values, corr)
         return cls(mean_return, std_values, corr, cov)
 
@@ -111,12 +112,12 @@ class ESBase:
     
     def repair(self, weights):
         """Project weights onto the simplex and repair the return constraint."""
-        # Convert weights to a numpy array and ensure they have the correct shape.
+        # Convert weights to a numpy array and ensure they have the correct shape. AI generated
         weights = np.asarray(weights, dtype=float)
         if weights.shape != (self.n,):
             raise ValueError(f"weights must have shape ({self.n},)")
 
-        # Simplex projection and repair for negative weights and sum constraint.
+        # Simplex projection and repair for negative weights and sum constraint. AI assisted
         sorted_weights = np.sort(weights)[::-1] # Sort weights in descending order
         cumulative = np.cumsum(sorted_weights)
         indices = np.arange(1, self.n + 1)
@@ -145,7 +146,6 @@ class ESBase:
         if not self.is_feasible(projected):
             raise ValueError(
                 "Repair failed to produce a feasible solution. "
-                "Check the Rmin value and the asset returns."
             )
         return projected
 
