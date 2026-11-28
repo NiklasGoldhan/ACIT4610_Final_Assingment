@@ -1,3 +1,4 @@
+#---AI Generated Start---
 """Run all ES variants on the 15 test cases and save the results."""
 
 import argparse
@@ -360,3 +361,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+#---AI Generated End---
