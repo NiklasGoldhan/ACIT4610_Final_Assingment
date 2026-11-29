@@ -15,11 +15,11 @@ class BeesAlgorithm:
         num_cities: int,
         evaluator: TripEval,
         operator: Callable[[list[int]], list[int]],
-        population_size: int,    # n: Total scout bees
-        selected_sites: int,     # m: Number of best sites selected
-        elite_sites: int,        # e: Number of elite sites (subset of m)
-        recruited_elite: int,    # ne: Foragers recruited for each elite site
-        recruited_selected: int  # ns: Foragers recruited for remaining (m - e) sites
+        population_size: int,    # ns: Number of scout bees (sites)
+        selected_sites: int,     # nb: Number of best sites selected
+        elite_sites: int,        # ne: Number of elite sites (subset of nb)
+        recruited_elite: int,    # nre: Foragers recruited for each elite site
+        recruited_selected: int  # nrb: Foragers recruited for remaining (nb - ne) best sites
     ):
         self.num_cities = num_cities
         self.evaluator = evaluator

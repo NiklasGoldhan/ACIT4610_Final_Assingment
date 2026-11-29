@@ -87,11 +87,11 @@ python BA/Part_A/visualization.py
 ### Parameters (`experiments.py`)
 Configured in `ExperimentConfig` in `BA/Part_A/experiments.py`:
 - `max_evals`: `30_000` (maximum objective function evaluations per run budget; strictly terminates at budget)
-- `population_size`: `20` (total scout bees, `n`)
-- `selected_sites`: `6` (number of best sites selected, `m`)
-- `elite_sites`: `2` (number of elite sites among selected, `e`)
-- `recruited_elite`: `20` (forager bees recruited for each elite site, `ne`)
-- `recruited_selected`: `8` (forager bees recruited for remaining `m - e` non-elite sites, `ns`)
+- `population_size`: `20` (number of scout bees, `ns`)
+- `selected_sites`: `6` (number of best sites selected, `nb`)
+- `elite_sites`: `2` (number of elite sites among `nb`, `ne`)
+- `recruited_elite`: `20` (forager bees recruited per elite site, `nre`)
+- `recruited_selected`: `8` (forager bees recruited per remaining `nb - ne` best site, `nrb`)
 - `seeds`: `[1, 2, 4, 8, 16, 32, 64, 128, 256, 512]` (10 independent random seeds)
 - `instances`: Benchmark TSPLIB instances from `BA/Part_A/data/` (`eil51`, `berlin52`, `st70`, `eil76`, `kroA100`, `ch150`)
 - `operators`: Local neighborhood search operators evaluated (`swap`, `reversal`)
@@ -113,7 +113,7 @@ ALGORITHM: RunAllExperiments
    - Instances   <- [(eil51, 426), (berlin52, 7542), (st70, 675), (eil76, 538), (kroA100, 21282), (ch150, 6528)]
    - Operators   <- [swap, reversal]
    - Seeds       <- [1, 2, 4, 8, 16, 32, 64, 128, 256, 512]
-   - Parameters  <- n = 20, m = 6, e = 2, ne = 20, ns = 8, max_evals = 30000
+   - Parameters  <- ns = 20, nb = 6, ne = 2, nre = 20, nrb = 8, max_evals = 30000
    - Total Runs  <- 120 (6 instances times 2 operators times 10 seeds)
 
 2. EXECUTE EXPERIMENTS:
@@ -126,7 +126,7 @@ ALGORITHM: RunAllExperiments
            FOR each seed IN Seeds:
                - Initialize RNG seed <- seed
                - Initialize TripEval with evaluation budget <- 30,000
-               - Instantiate BeesAlgorithm(num_cities, evaluator, operator, n, m, e, ne, ns)
+               - Instantiate BeesAlgorithm(num_cities, evaluator, operator, ns, nb, ne, nre, nrb)
                - Execute BeesAlgorithm to retrieve (best_trip, best_length, history)
                - Calculate Gap(%) <- 100 * (best_length - optimum) / optimum
                - Record runtime, evaluation count, tour length, and gap
@@ -146,18 +146,18 @@ ALGORITHM: RunAllExperiments
 ALGORITHM: BeesAlgorithm (TSP)
 
 1. INITIALIZATION:
-   - Create initial scout population of size n:
-     FOR i FROM 1 TO n:
-         - Generate random permutation with City 1 fixed as start: (city 1, city 2, ..., city C)
+   - Create initial scout population of size ns:
+     FOR i FROM 1 TO ns:
+         - Generate random permutation with City 1 fixed as start: (city 1, city 2, ..., city n)
          - Evaluate tour length of the permutation using distance matrix (including return leg to City 1)
          - Create Scout Bee(trip = permutation, length = tour_length)
    - Sort population in ascending order of tour length (minimization)
 
 2. SEARCH LOOP (Repeat while evaluation budget < 30,000):
    a. ELITE SITES LOCAL SEARCH:
-      - For each of the e best sites in the population:
-          - Recruit ne forager bees to explore neighborhood:
-              FOR j FROM 1 TO ne:
+      - For each of the ne elite sites in the population:
+          - Recruit nre forager bees to explore neighborhood:
+              FOR j FROM 1 TO nre:
                   - IF budget exhausted, BREAK
                   - Mutate site tour using neighborhood operator (Swap or Reversal)
                   - Evaluate mutant tour length
@@ -165,9 +165,9 @@ ALGORITHM: BeesAlgorithm (TSP)
           - Add patch winner to new population
 
    b. REMAINING SELECTED SITES LOCAL SEARCH:
-      - For each of the remaining (m - e) selected sites:
-          - Recruit ns forager bees to explore neighborhood:
-              FOR j FROM 1 TO ns:
+      - For each of the remaining (nb - ne) best sites:
+          - Recruit nrb forager bees to explore neighborhood:
+              FOR j FROM 1 TO nrb:
                   - IF budget exhausted, BREAK
                   - Mutate site tour using neighborhood operator (Swap or Reversal)
                   - Evaluate mutant tour length
@@ -175,13 +175,13 @@ ALGORITHM: BeesAlgorithm (TSP)
           - Add patch winner to new population
 
    c. GLOBAL SCOUTING (Random Exploration):
-      - For the remaining (n - m) bees:
+      - For the remaining (ns - nb) bees:
           - Generate new random scout permutation with City 1 fixed
           - Evaluate tour length
           - Add fresh scout bee to new population
 
    d. POPULATION UPDATE:
-      - Replace current population with the n newly formed bees
+      - Replace current population with the ns newly formed bees
       - Sort population by tour length
 
 3. OUTPUT:
@@ -191,13 +191,13 @@ ALGORITHM: BeesAlgorithm (TSP)
 #### Neighborhood Operators (Swap & Segment Reversal)
 ```text
 OPERATOR: Swap
-1. Input: Tour permutation = (start_city, city_2, ..., city_C)
+1. Input: Tour permutation = (start_city, city_2, ..., city_n)
 2. Sample two distinct random indices i, j from range 1 to (num_cities - 1) (leaving start City 1 at index 0 fixed)
 3. Swap cities at positions i and j: new_tour[i] <- tour[j], new_tour[j] <- tour[i]
 4. Return mutated valid tour
 
 OPERATOR: Segment Reversal (2-opt style)
-1. Input: Tour permutation = (start_city, city_2, ..., city_C)
+1. Input: Tour permutation = (start_city, city_2, ..., city_n)
 2. Sample two distinct random indices i, j from range 1 to (num_cities - 1) where index i is less than index j (City 1 at index 0 fixed)
 3. Reverse the subsequence between i and j: new_tour[i to j] <- reversed segment of tour[i to j]
 4. Return mutated valid tour

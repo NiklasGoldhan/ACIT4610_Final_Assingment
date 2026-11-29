@@ -14,11 +14,11 @@ class ExperimentConfig:
     def __init__(
         self,
         seeds: list[int] = None,
-        population_size: int = 20,
-        selected_sites: int = 6,
-        elite_sites: int = 2,
-        recruited_elite: int = 20,
-        recruited_selected: int = 8,
+        population_size: int = 20,      # ns: Number of scout bees (sites)
+        selected_sites: int = 6,        # nb: Number of best sites selected
+        elite_sites: int = 2,           # ne: Number of elite sites among nb
+        recruited_elite: int = 20,      # nre: Foragers recruited per elite site
+        recruited_selected: int = 8,    # nrb: Foragers recruited per remaining (nb - ne) best site
         max_evals: int = 30_000,
     ):
         self.seeds = seeds if seeds is not None else [1, 2, 4, 8, 16, 32, 64, 128, 256, 512]
